@@ -210,10 +210,10 @@ export function buildClientSearchIndex(entries: ReadonlyArray<ClientSearchEntry>
           raw.some((token) => titleVocabulary.has(token) || sectionVocabulary.has(token)) ||
           identifiers.length > 0
         if (!hasTopic) return []
-        // 与服务端同一条"语料覆盖率"判定，但**排除限定标识符**：
-        // 静态索引的正文在构建期就删掉了代码块（见 apps/site/src/pages/search-index.json.ts），
-        // runSync / flatMap 这类名字在索引里 df=0，用覆盖率卡它们会误杀
-        // 「runSync 和 runPromise 有什么区别？」这类合法提问。
+        // 与服务端同一条"语料覆盖率"判定，但排除限定标识符。
+        // 静态索引会留下代码里的 API 名（见 apps/site/src/lib/search-text.mjs），
+        // 不过「runSync 和 runPromise 有什么区别？」这种问句的话题就是这些名字本身，
+        // 不该因为它们在别的正文词里覆盖率不够而被拒掉。
         const identifierSet = new Set(identifiers)
         const contentTokens = tokens.filter(
           (token) => isContentToken(token) && !identifierSet.has(token)

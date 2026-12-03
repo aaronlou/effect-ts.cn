@@ -136,8 +136,8 @@ export function isQueryNoise(token: string): boolean {
  * 用途有两个：
  *   1. 严格问句门禁把"限定标识符"当作话题指向（`runSync 和 runPromise 有什么区别？`
  *      没写 `Effect.` 前缀，但它显然指向具体 API）；
- *   2. 语料覆盖率判定时把这些名字排除出分母 —— 有些索引（静态索引）在构建期删掉了代码块，
- *      API 名在里面天然 df=0，用覆盖率去卡它们会误杀合法提问。
+ *   2. 语料覆盖率判定时把这些名字排除出分母。问句的话题往往就是 API 名本身，
+ *      不该拿周围正文词的覆盖率把「runSync 和 runPromise 有什么区别？」拒掉。
  */
 export function identifierTokens(input: string): ReadonlyArray<string> {
   const found = new Set<string>()
