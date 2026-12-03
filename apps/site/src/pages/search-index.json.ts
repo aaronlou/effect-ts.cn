@@ -1,12 +1,13 @@
 /**
  * 站内搜索索引（构建期静态 JSON）：
- * - 已翻译文档：标题 + 章节 + 正文纯文本（去掉 Markdown 标记）
+ * - 已翻译文档：标题 + 章节 + 正文纯文本（Markdown 标记去掉；围栏代码只留 API 名、包名和命令）
  * - 未翻译文档：标题 + 章节（标注 translated=false，前端会给"英文原文"提示）
  * - 博客：标题 + 正文纯文本
  */
 import type { APIRoute } from "astro"
 import { getCollection } from "astro:content"
 import { docsNav } from "../lib/docs"
+import { plainText } from "../lib/search-text.mjs"
 
 interface SearchEntry {
   readonly type: "doc" | "blog"
@@ -15,24 +16,6 @@ interface SearchEntry {
   readonly section: string
   readonly translated: boolean
   readonly text: string
-}
-
-/** 粗略去 Markdown，保留可搜索文本 */
-export function plainText(markdown: string): string {
-  return markdown
-    .replace(/```[\s\S]*?```/g, " ")
-    .replace(/`[^`\n]*`/g, " ")
-    .replace(/^---[\s\S]*?---/, " ")
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/^#{1,6}\s*/gm, "")
-    .replace(/^[>\-*+]\s*/gm, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    // 上限 12000 字：⌘K 与"无后端时的浏览器内检索"共用这份索引。
-    // 早先的 4000 字会让《Layer 与依赖注入》这类长文的后半部分完全搜不到 ——
-    // 索引是懒加载的，体积代价远小于"搜不到"的代价。
-    .slice(0, 12000)
 }
 
 export const GET: APIRoute = async () => {
